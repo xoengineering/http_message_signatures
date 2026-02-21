@@ -35,4 +35,7 @@ Gem::Specification.new do |spec|
   spec.bindir        = 'exe'
   spec.executables   = spec.files.grep(%r{\Aexe/}) { File.basename it }
   spec.require_paths = ['lib']
+
+  # Runtime dependencies
+  spec.add_dependency 'base64', '~> 0.2'
 end
