@@ -1,17 +1,31 @@
 require 'openssl'
 require 'base64'
+require 'time'
 
 module HttpMessageSignatures
   module Cavage
     # Verifies incoming HTTP request signatures using draft-cavage.
     #
-    # @example
+    # @example Basic usage
     #   verifier = Verifier.new
     #   verifier.verify(method: "POST", path: "/inbox", headers: headers, body: body) do |key_id|
     #     fetch_public_key(key_id) # return an OpenSSL::PKey
     #   end
     #   # => true or false
+    #
+    # @example Custom clock skew window (5 minutes)
+    #   verifier = Verifier.new(clock_skew: 300)
+    #
+    # @example Disable Date freshness check
+    #   verifier = Verifier.new(clock_skew: nil)
     class Verifier
+      DEFAULT_CLOCK_SKEW = 43_200 # 12 hours in seconds
+
+      # @param clock_skew [Integer, nil] max allowed age of Date header in seconds (default 12h, nil to disable)
+      def initialize clock_skew: DEFAULT_CLOCK_SKEW
+        @clock_skew = clock_skew
+      end
+
       # Verify a request signature. Returns true/false.
       #
       # @param method [String] HTTP method
@@ -25,6 +39,7 @@ module HttpMessageSignatures
       def verify method:, path:, headers:, body: nil
         sig = parse_signature headers
         return false unless digest_valid? headers, body
+        return false unless date_fresh? headers
 
         public_key = resolve_key(sig.key_id) { yield sig.key_id }
 
@@ -71,6 +86,16 @@ module HttpMessageSignatures
 
         expected = "SHA-256=#{Base64.strict_encode64(OpenSSL::Digest::SHA256.digest(body))}"
         digest_header == expected
+      end
+
+      def date_fresh? headers
+        return true if @clock_skew.nil?
+
+        date_value = headers['Date'] || headers['date']
+        return true unless date_value
+
+        request_time = Time.httpdate date_value
+        (Time.now - request_time).abs <= @clock_skew
       end
 
       def algorithm_for algorithm

@@ -130,6 +130,122 @@ RSpec.describe HttpMessageSignatures::Cavage::Verifier do
     end
   end
 
+  describe 'Date freshness' do
+    it 'returns false when the Date header is too old (default 12h window)' do
+      old_date = (Time.now - (13 * 3600)).httpdate
+      old_headers = signer.sign(
+        method:  'POST',
+        path:    '/inbox',
+        headers: {
+          'Host'         => 'remote.example',
+          'Date'         => old_date,
+          'Content-Type' => 'application/activity+json'
+        },
+        body:    '{"type":"Create"}'
+      )
+
+      result = verifier.verify(
+        method:  'POST',
+        path:    '/inbox',
+        headers: old_headers,
+        body:    '{"type":"Create"}'
+      ) { |_key_id| public_key }
+
+      expect(result).to be false
+    end
+
+    it 'returns true when the Date header is within the window' do
+      recent_date = (Time.now - (11 * 3600)).httpdate
+      recent_headers = signer.sign(
+        method:  'POST',
+        path:    '/inbox',
+        headers: {
+          'Host'         => 'remote.example',
+          'Date'         => recent_date,
+          'Content-Type' => 'application/activity+json'
+        },
+        body:    '{"type":"Create"}'
+      )
+
+      result = verifier.verify(
+        method:  'POST',
+        path:    '/inbox',
+        headers: recent_headers,
+        body:    '{"type":"Create"}'
+      ) { |_key_id| public_key }
+
+      expect(result).to be true
+    end
+
+    it 'accepts a custom clock_skew window' do
+      custom_verifier = described_class.new clock_skew: 300 # 5 minutes
+
+      old_date = (Time.now - 600).httpdate # 10 minutes ago
+      old_headers = signer.sign(
+        method:  'POST',
+        path:    '/inbox',
+        headers: {
+          'Host'         => 'remote.example',
+          'Date'         => old_date,
+          'Content-Type' => 'application/activity+json'
+        },
+        body:    '{"type":"Create"}'
+      )
+
+      result = custom_verifier.verify(
+        method:  'POST',
+        path:    '/inbox',
+        headers: old_headers,
+        body:    '{"type":"Create"}'
+      ) { |_key_id| public_key }
+
+      expect(result).to be false
+    end
+
+    it 'skips Date freshness check when clock_skew is nil' do
+      lenient_verifier = described_class.new clock_skew: nil
+
+      old_date = (Time.now - (48 * 3600)).httpdate # 2 days ago
+      old_headers = signer.sign(
+        method:  'POST',
+        path:    '/inbox',
+        headers: {
+          'Host'         => 'remote.example',
+          'Date'         => old_date,
+          'Content-Type' => 'application/activity+json'
+        },
+        body:    '{"type":"Create"}'
+      )
+
+      result = lenient_verifier.verify(
+        method:  'POST',
+        path:    '/inbox',
+        headers: old_headers,
+        body:    '{"type":"Create"}'
+      ) { |_key_id| public_key }
+
+      expect(result).to be true
+    end
+
+    it 'skips Date freshness when Date header is not present' do
+      # Sign with only (request-target) and host, no date
+      no_date_headers = signer.sign(
+        method:         'GET',
+        path:           '/users/alice',
+        headers:        { 'Host' => 'remote.example' },
+        signed_headers: %w[(request-target) host]
+      )
+
+      result = verifier.verify(
+        method:  'GET',
+        path:    '/users/alice',
+        headers: no_date_headers
+      ) { |_key_id| public_key }
+
+      expect(result).to be true
+    end
+  end
+
   describe '#verify!' do
     it 'returns true for a valid signature' do
       result = verifier.verify!(
