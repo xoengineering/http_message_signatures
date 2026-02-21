@@ -1,0 +1,17 @@
+require_relative 'http_message_signatures/version'
+require_relative 'http_message_signatures/errors'
+
+# HTTP Message Signatures for the Fediverse
+#
+# Sign and verify HTTP messages using draft-cavage (legacy Fediverse standard)
+# and RFC 9421 (the final HTTP Message Signatures standard).
+#
+# @example Signing a request (draft-cavage)
+#   signer = HttpMessageSignatures::CavageSigner.new(key_id: 'https://example.com/actor#main-key', private_key: key)
+#   headers = signer.sign(method: 'POST', url: 'https://remote.example/inbox', headers: headers, body: body)
+#
+# @example Verifying a request (draft-cavage)
+#   verifier = HttpMessageSignatures::CavageVerifier.new
+#   result = verifier.verify(method: 'POST', url: '/inbox', headers: headers, body: body) { |key_id| fetch_key(key_id) }
+module HttpMessageSignatures
+end
