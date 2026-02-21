@@ -1,3 +1,4 @@
+require 'starry'
 require 'strscan'
 
 require_relative 'http_message_signatures/version'
@@ -6,6 +7,8 @@ require_relative 'http_message_signatures/cavage/signature_header'
 require_relative 'http_message_signatures/cavage/signing_string'
 require_relative 'http_message_signatures/cavage/signer'
 require_relative 'http_message_signatures/cavage/verifier'
+require_relative 'http_message_signatures/rfc9421/component_identifier'
+require_relative 'http_message_signatures/rfc9421/signature_params'
 
 # HTTP Message Signatures for the Fediverse
 #
