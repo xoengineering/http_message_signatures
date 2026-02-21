@@ -1,5 +1,8 @@
+require 'strscan'
+
 require_relative 'http_message_signatures/version'
 require_relative 'http_message_signatures/errors'
+require_relative 'http_message_signatures/cavage/signature_header'
 
 # HTTP Message Signatures for the Fediverse
 #
