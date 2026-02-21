@@ -14,7 +14,7 @@ Gem::Specification.new do |spec|
     and Ed25519.
   DESCRIPTION
 
-  spec.license = 'MIT'
+  spec.license = 'AGPL-3.0'
 
   spec.metadata['source_code_uri'] = spec.homepage
   spec.metadata['changelog_uri']   = "#{spec.homepage}/blob/main/CHANGELOG.md"

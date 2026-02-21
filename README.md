@@ -57,7 +57,7 @@ https://github.com/xoengineering/http_message_signatures.
 ## License
 
 The gem is available as open source under the terms of the
-[MIT License](https://opensource.org/licenses/MIT).
+[GNU Affero General Public License v3.0](https://www.gnu.org/licenses/agpl-3.0.html).
 
 ## References
 
