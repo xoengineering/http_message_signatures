@@ -5,6 +5,7 @@ require_relative 'http_message_signatures/errors'
 require_relative 'http_message_signatures/cavage/signature_header'
 require_relative 'http_message_signatures/cavage/signing_string'
 require_relative 'http_message_signatures/cavage/signer'
+require_relative 'http_message_signatures/cavage/verifier'
 
 # HTTP Message Signatures for the Fediverse
 #
