@@ -33,7 +33,7 @@ module HttpMessageSignatures
       def self.parse header
         raise ParseError, 'Signature header is empty' if header.nil? || header.strip.empty?
 
-        params = parse_params header
+        params = parse_params header.delete_prefix('Signature ')
 
         raise ParseError, 'Missing required field: keyId' unless params.key? 'keyId'
         raise ParseError, 'Missing required field: signature' unless params.key? 'signature'

@@ -64,6 +64,17 @@ RSpec.describe HttpMessageSignatures::Cavage::SignatureHeader do
       expect(parsed.key_id).to eq 'https://example.com/key,extra'
     end
 
+    it 'strips Pleroma node-http-signatures "Signature " prefix' do
+      header = 'Signature keyId="https://pleroma.example/users/bob#main-key",' \
+               'algorithm="rsa-sha256",' \
+               'headers="(request-target) host date",' \
+               'signature="abc123=="'
+
+      parsed = described_class.parse header
+
+      expect(parsed.key_id).to eq 'https://pleroma.example/users/bob#main-key'
+    end
+
     it 'handles values with escaped quotes' do
       header = 'keyId="https://example.com/key",' \
                'algorithm="rsa-sha256",' \

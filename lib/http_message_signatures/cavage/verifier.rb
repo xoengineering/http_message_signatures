@@ -42,16 +42,21 @@ module HttpMessageSignatures
         return false unless date_fresh? headers
 
         public_key = resolve_key(sig.key_id) { yield sig.key_id }
-
-        signing_string = SigningString.build(
-          method:         method,
-          path:           path,
-          signed_headers: sig.headers,
-          headers:        headers
-        )
-
         raw_signature = Base64.strict_decode64 sig.signature
-        public_key.verify algorithm_for(sig.algorithm), raw_signature, signing_string
+        algorithm = algorithm_for sig.algorithm
+
+        # Try verification with the full path first, then fall back to path
+        # without query string. Mastodon and some other implementations omit
+        # the query string from (request-target) when signing.
+        paths_to_try(path).any? do |candidate_path|
+          signing_string = SigningString.build(
+            method:         method,
+            path:           candidate_path,
+            signed_headers: sig.headers,
+            headers:        headers
+          )
+          public_key.verify algorithm, raw_signature, signing_string
+        end
       end
 
       # Verify a request signature. Raises on failure.
@@ -84,8 +89,16 @@ module HttpMessageSignatures
         return true unless digest_header
         return true if body.nil?
 
-        expected = "SHA-256=#{Base64.strict_encode64(OpenSSL::Digest::SHA256.digest(body))}"
-        digest_header == expected
+        expected = Base64.strict_encode64(OpenSSL::Digest::SHA256.digest(body))
+        extract_sha256(digest_header) == expected
+      end
+
+      def extract_sha256 digest_header
+        digest_header.split(',').each do |part|
+          algorithm, value = part.strip.split('=', 2)
+          return value if algorithm.casecmp('SHA-256').zero?
+        end
+        nil
       end
 
       def date_fresh? headers
@@ -96,6 +109,11 @@ module HttpMessageSignatures
 
         request_time = Time.httpdate date_value
         (Time.now - request_time).abs <= @clock_skew
+      end
+
+      def paths_to_try path
+        base = path.split('?', 2).first
+        base == path ? [path] : [path, base]
       end
 
       def algorithm_for algorithm

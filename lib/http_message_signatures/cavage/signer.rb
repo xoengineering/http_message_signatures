@@ -54,6 +54,7 @@ module HttpMessageSignatures
 
       def add_digest headers, body
         return if body.nil? || body.empty?
+        return if headers.key? 'Digest'
 
         digest = OpenSSL::Digest::SHA256.digest body
         headers['Digest'] = "SHA-256=#{Base64.strict_encode64(digest)}"

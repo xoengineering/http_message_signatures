@@ -99,6 +99,44 @@ RSpec.describe HttpMessageSignatures::Cavage::Verifier do
       expect(result).to be true
     end
 
+    it 'verifies when the signer omitted the query string from (request-target)' do
+      # Mastodon omits the query string from (request-target) when signing
+      headers_signed_without_qs = signer.sign method:  'GET',
+                                              path:    '/users/alice',
+                                              headers: { 'Host' => 'remote.example', 'Date' => Time.now.httpdate }
+
+      # The verifier receives the full path with query string
+      result = verifier.verify(method:  'GET',
+                               path:    '/users/alice?page=2',
+                               headers: headers_signed_without_qs) { |_key_id| public_key }
+
+      expect(result).to be true
+    end
+
+    it 'verifies when the path includes a query string and was signed with it' do
+      headers_with_qs = signer.sign method:  'GET',
+                                    path:    '/users/alice?page=2',
+                                    headers: { 'Host' => 'remote.example', 'Date' => Time.now.httpdate }
+
+      result = verifier.verify(method:  'GET',
+                               path:    '/users/alice?page=2',
+                               headers: headers_with_qs) { |_key_id| public_key }
+
+      expect(result).to be true
+    end
+
+    it 'verifies a Signature header with Pleroma "Signature " prefix' do
+      headers_with_prefix = signed_headers.dup
+      headers_with_prefix['Signature'] = "Signature #{headers_with_prefix['Signature']}"
+
+      result = verifier.verify(method:  'POST',
+                               path:    '/inbox',
+                               headers: headers_with_prefix,
+                               body:    '{"type":"Create"}') { |_key_id| public_key }
+
+      expect(result).to be true
+    end
+
     it 'returns false when a header was tampered with' do
       tampered = signed_headers.dup
       tampered['Date'] = 'Mon, 10 Feb 2025 12:00:00 GMT'
@@ -107,6 +145,55 @@ RSpec.describe HttpMessageSignatures::Cavage::Verifier do
                                path:    '/inbox',
                                headers: tampered,
                                body:    '{"type":"Create"}') { |_key_id| public_key }
+
+      expect(result).to be false
+    end
+  end
+
+  describe 'Digest header interop' do
+    it 'accepts a comma-separated Digest header with SHA-256 present' do
+      body = '{"type":"Create"}'
+      sha256 = Base64.strict_encode64(OpenSSL::Digest::SHA256.digest(body))
+      multi_digest = "SHA-512=ignoredvalue==, SHA-256=#{sha256}"
+
+      # Sign with the multi-digest already in headers, excluding digest from signed headers
+      multi_headers = signer.sign method:         'POST',
+                                  path:           '/inbox',
+                                  headers:        {
+                                    'Host'         => 'remote.example',
+                                    'Date'         => Time.now.httpdate,
+                                    'Content-Type' => 'application/activity+json',
+                                    'Digest'       => multi_digest
+                                  },
+                                  body:           body,
+                                  signed_headers: %w[(request-target) host date content-type]
+
+      result = verifier.verify(method:  'POST',
+                               path:    '/inbox',
+                               headers: multi_headers,
+                               body:    body) { |_key_id| public_key }
+
+      expect(result).to be true
+    end
+
+    it 'returns false when SHA-256 in a multi-digest does not match body' do
+      body = '{"type":"Create"}'
+
+      multi_headers = signer.sign method:         'POST',
+                                  path:           '/inbox',
+                                  headers:        {
+                                    'Host'         => 'remote.example',
+                                    'Date'         => Time.now.httpdate,
+                                    'Content-Type' => 'application/activity+json',
+                                    'Digest'       => 'SHA-512=ignoredvalue==, SHA-256=wrongdigest=='
+                                  },
+                                  body:           body,
+                                  signed_headers: %w[(request-target) host date content-type]
+
+      result = verifier.verify(method:  'POST',
+                               path:    '/inbox',
+                               headers: multi_headers,
+                               body:    body) { |_key_id| public_key }
 
       expect(result).to be false
     end
