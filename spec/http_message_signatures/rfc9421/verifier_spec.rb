@@ -212,4 +212,69 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
       expect(result.label).to eq 'custom-label'
     end
   end
+
+  describe '#verify_all' do
+    let(:ed_key) { OpenSSL::PKey.generate_key 'ED25519' }
+    let(:rsa_key) { OpenSSL::PKey::RSA.generate 2048 }
+
+    it 'verifies multiple signatures on a single message' do
+      signer_a = HttpMessageSignatures::RFC9421::Signer.new(
+        key:                ed_key,
+        key_id:             'ed-key',
+        algorithm:          'ed25519',
+        covered_components: %w[@method @authority],
+        label:              'sig1'
+      )
+
+      signer_b = HttpMessageSignatures::RFC9421::Signer.new(
+        key:                rsa_key,
+        key_id:             'rsa-key',
+        algorithm:          'rsa-pss-sha512',
+        covered_components: %w[@method @authority content-type],
+        label:              'proxy-sig'
+      )
+
+      signed = signer_a.sign(
+        method:  'POST',
+        url:     'https://example.com/inbox',
+        headers: { 'Content-Type' => 'application/json' }
+      )
+      signed = signer_b.sign method: 'POST', url: 'https://example.com/inbox', headers: signed
+
+      results = verifier.verify_all(
+        method:  'POST',
+        url:     'https://example.com/inbox',
+        headers: signed
+      ) { |key_id, _alg| key_id == 'ed-key' ? ed_key : rsa_key }
+
+      expect(results.length).to eq 2
+      expect(results.all?(&:verified)).to be true
+      expect(results.map(&:label)).to eq %w[sig1 proxy-sig]
+    end
+  end
+
+  describe '#labels' do
+    it 'lists all signature labels' do
+      ed_key = OpenSSL::PKey.generate_key 'ED25519'
+      rsa_key = OpenSSL::PKey::RSA.generate 2048
+
+      signer_a = HttpMessageSignatures::RFC9421::Signer.new(
+        key: ed_key, key_id: 'ed-key', algorithm: 'ed25519',
+        covered_components: %w[@method], label: 'sig1'
+      )
+      signer_b = HttpMessageSignatures::RFC9421::Signer.new(
+        key: rsa_key, key_id: 'rsa-key', algorithm: 'rsa-pss-sha512',
+        covered_components: %w[@method], label: 'sig2'
+      )
+
+      signed = signer_a.sign method: 'GET', url: 'https://example.com/', headers: {}
+      signed = signer_b.sign method: 'GET', url: 'https://example.com/', headers: signed
+
+      expect(verifier.labels(signed)).to eq %w[sig1 sig2]
+    end
+
+    it 'returns empty array for unsigned messages' do
+      expect(verifier.labels({})).to eq []
+    end
+  end
 end

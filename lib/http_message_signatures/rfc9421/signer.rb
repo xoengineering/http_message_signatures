@@ -86,10 +86,17 @@ module HttpMessageSignatures
 
       def attach_headers headers, params, signature_bytes
         encoded = Base64.strict_encode64 signature_bytes
+        new_input = "#{@label}=#{params}"
+        new_sig = "#{@label}=:#{encoded}:"
+
         result = headers.dup
-        result['Signature-Input'] = "#{@label}=#{params}"
-        result['Signature'] = "#{@label}=:#{encoded}:"
+        result['Signature-Input'] = append_dict_member result['Signature-Input'], new_input
+        result['Signature'] = append_dict_member result['Signature'], new_sig
         result
+      end
+
+      def append_dict_member existing, new_member
+        existing ? "#{existing}, #{new_member}" : new_member
       end
     end
   end

@@ -33,6 +33,28 @@ module HttpMessageSignatures
         verify_message status: status, headers: headers, label: label, &key_resolver
       end
 
+      # List all signature labels present in the headers.
+      #
+      # @param headers [Hash{String => String}] HTTP headers
+      # @return [Array<String>] Signature labels
+      def labels headers
+        normalized = headers.transform_keys(&:downcase)
+        sig_input_raw = normalized['signature-input']
+        return [] unless sig_input_raw
+
+        SignatureParams.parse_dictionary(sig_input_raw).keys
+      end
+
+      # Verify all signatures on a request.
+      #
+      # @yield [key_id, algorithm] Block to resolve keys
+      # @return [Array<Result>]
+      def verify_all method:, url:, headers:, &key_resolver
+        labels(headers).map do |label|
+          verify method: method, url: url, headers: headers, label: label, &key_resolver
+        end
+      end
+
       private
 
       def verify_message method: nil, url: nil, headers: {}, status: nil, label: nil
