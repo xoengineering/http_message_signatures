@@ -12,8 +12,8 @@ and [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421.html)
 - Framework agnostic — Works with any Ruby framework or plain scripts
 - Draft-Cavage     — Sign and verify using the legacy Fediverse standard
 - RFC 9421         — Sign and verify using the final standard
-- RSA-SHA256       — The algorithm used by the Fediverse today
-- Ed25519          — Modern key support
+- Key helpers      — Generate and parse RSA and Ed25519 keys
+- Algorithms       — RSA-PSS-SHA512, RSA-V1.5-SHA256, HMAC-SHA256, ECDSA-P256, ECDSA-P384, Ed25519
 - Interop          — Battle-tested workarounds for Pleroma, PeerTube, etc.
 
 ## Installation
@@ -30,15 +30,174 @@ And then execute:
 bundle install
 ```
 
-Or install it yourself as:
-
-```sh
-gem install http_message_signatures
-```
-
 ## Usage
 
-*Coming soon — see TODO.md for implementation plan.*
+### Key Management
+
+Generate keys:
+
+```ruby
+# Generate an RSA key pair (default 2048-bit)
+rsa_key = HTTPMessageSignatures::Keys.generate_rsa
+
+# Generate an Ed25519 key pair
+ed_key = HTTPMessageSignatures::Keys.generate_ed25519
+```
+
+Parse PEM keys:
+
+```ruby
+private_key = HTTPMessageSignatures::Keys.parse_private_key File.read("private.pem")
+public_key  = HTTPMessageSignatures::Keys.parse_public_key  File.read("public.pem")
+```
+
+Export to PEM:
+
+```ruby
+HTTPMessageSignatures::Keys.to_pem key                      # => public PEM
+HTTPMessageSignatures::Keys.to_pem key, private_key: true   # => private PEM
+```
+
+### Draft-Cavage (Legacy Fediverse)
+
+This is what Mastodon, Pleroma, PeerTube, and most Fediverse software uses today.
+
+#### Signing a request
+
+```ruby
+signer = HTTPMessageSignatures::Cavage::Signer.new(
+  key_id:      "https://example.com/users/alice#main-key",
+  private_key: private_key
+)
+
+headers = signer.sign(
+  method: "POST",
+  path:   "/inbox",
+  headers: {
+    "Host"         => "remote.example",
+    "Content-Type" => "application/activity+json"
+  },
+  body: '{"type":"Follow"}'
+)
+# headers now includes Signature, Date, and Digest
+```
+
+#### Verifying a request
+
+```ruby
+verifier = HTTPMessageSignatures::Cavage::Verifier.new
+
+result = verifier.verify(
+  method:  "POST",
+  path:    "/inbox",
+  headers: request_headers,
+  body:    request_body
+) { |key_id| fetch_public_key(key_id) }
+# => true or false
+```
+
+The verifier handles interop quirks:
+- Mastodon's query-string-stripping from `(request-target)`
+- Configurable clock skew (default 12 hours, `clock_skew: nil` to disable)
+- Multiple digest format parsing
+
+### RFC 9421 (Final Standard)
+
+The modern standard with broader algorithm support, multiple signatures,
+and explicit component coverage.
+
+#### Signing a request
+
+```ruby
+signer = HTTPMessageSignatures::RFC9421::Signer.new(
+  key:                private_key,
+  key_id:             "my-key-id",
+  algorithm:          "ed25519",
+  covered_components: %w[@method @authority @path content-type]
+)
+
+headers = signer.sign(
+  method: "POST",
+  url:    "https://remote.example/inbox",
+  headers: {
+    "Content-Type" => "application/activity+json"
+  }
+)
+# headers now includes Signature-Input and Signature
+```
+
+Optional parameters:
+
+```ruby
+signer = HTTPMessageSignatures::RFC9421::Signer.new(
+  key:                private_key,
+  key_id:             "my-key-id",
+  algorithm:          "rsa-pss-sha512",
+  covered_components: %w[@method @authority @path],
+  label:              "my-sig",     # default: "sig1"
+  tag:                "my-app",     # application-specific tag
+  expires_in:         300,          # seconds until expiration
+  nonce:              SecureRandom.hex(16)
+)
+```
+
+#### Signing a response
+
+```ruby
+headers = signer.sign_response(
+  status: 200,
+  headers: { "Content-Type" => "application/json" }
+)
+```
+
+#### Verifying a request
+
+```ruby
+verifier = HTTPMessageSignatures::RFC9421::Verifier.new
+
+result = verifier.verify(
+  method:  "POST",
+  url:     "https://example.com/inbox",
+  headers: request_headers
+) { |key_id, algorithm| fetch_public_key(key_id) }
+
+result.verified   # => true or false
+result.key_id     # => "my-key-id"
+result.algorithm  # => "ed25519"
+result.label      # => "sig1"
+result.components # => ["@method", "@authority", ...]
+```
+
+#### Multiple signatures
+
+A message can carry multiple independent signatures:
+
+```ruby
+# Sign with two different keys
+headers = signer_one.sign(method: "POST", url: url, headers: headers)
+headers = signer_two.sign(method: "POST", url: url, headers: headers)
+
+# Verify all signatures at once
+results = verifier.verify_all(
+  method: "POST", url: url, headers: headers
+) { |key_id, algorithm| fetch_key(key_id) }
+
+results.each { |r| puts "#{r.label}: #{r.verified}" }
+
+# Or list available labels
+verifier.labels(headers)  # => ["sig1", "sig2"]
+```
+
+### Supported Algorithms
+
+| Algorithm            | Name                | Key Type     |
+|----------------------|---------------------|--------------|
+| RSA-PSS-SHA512       | `rsa-pss-sha512`    | RSA          |
+| RSASSA-PKCS1-v1_5    | `rsa-v1_5-sha256`   | RSA          |
+| HMAC-SHA256          | `hmac-sha256`       | Shared secret|
+| ECDSA P-256          | `ecdsa-p256-sha256` | EC P-256     |
+| ECDSA P-384          | `ecdsa-p384-sha384` | EC P-384     |
+| Ed25519              | `ed25519`           | Ed25519      |
 
 ## Development
 
@@ -63,4 +222,5 @@ The gem is available as open source under the terms of the
 
 - [HTTP Signatures (draft-cavage)](https://datatracker.ietf.org/doc/html/draft-cavage-http-signatures)
 - [RFC 9421 — HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421.html)
+- [RFC 8941 — Structured Field Values for HTTP](https://www.rfc-editor.org/rfc/rfc8941.html)
 - [ActivityPub](https://www.w3.org/TR/activitypub/)

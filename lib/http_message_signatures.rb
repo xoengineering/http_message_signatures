@@ -3,6 +3,7 @@ require 'strscan'
 
 require_relative 'http_message_signatures/version'
 require_relative 'http_message_signatures/errors'
+require_relative 'http_message_signatures/keys'
 require_relative 'http_message_signatures/cavage/signature_header'
 require_relative 'http_message_signatures/cavage/signing_string'
 require_relative 'http_message_signatures/cavage/signer'

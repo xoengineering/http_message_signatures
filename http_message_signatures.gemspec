@@ -10,8 +10,8 @@ Gem::Specification.new do |spec|
   spec.summary     = 'HTTP Message Signatures for the Fediverse'
   spec.description = <<~DESCRIPTION
     Sign and verify HTTP messages using draft-cavage (legacy Fediverse standard)
-    and RFC 9421 (the final HTTP Message Signatures standard). Supports RSA-SHA256
-    and Ed25519.
+    and RFC 9421 (the final HTTP Message Signatures standard). Supports RSA-SHA256,
+    RSA-PSS, HMAC-SHA256, ECDSA, and Ed25519.
   DESCRIPTION
 
   spec.license = 'AGPL-3.0'
