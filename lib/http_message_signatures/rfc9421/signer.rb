@@ -17,27 +17,28 @@ module HTTPMessageSignatures
     #     headers: { "Content-Type" => "application/json" }
     #   )
     class Signer
-      # @param key [OpenSSL::PKey, String] Private key or shared secret
-      # @param key_id [String] Key identifier for the keyid parameter
       # @param algorithm [String] Algorithm name (e.g. "ed25519", "rsa-pss-sha512")
       # @param covered_components [Array<String, ComponentIdentifier>] Components to sign
-      # @param label [String] Signature label (default: "sig1")
-      # @param tag [String, nil] Application-specific tag
+      # @param key [OpenSSL::PKey, String] Private key or shared secret
+      # @param key_id [String] Key identifier for the keyid parameter
       # @param expires_in [Integer, nil] Seconds until expiration
-      # @param nonce [String, nil] Random nonce value
       # @param include_alg [Boolean] Include alg parameter (default: true)
-      def initialize key:, key_id:, algorithm:, covered_components:, label: 'sig1', # rubocop:disable Metrics/ParameterLists
-                     tag: nil, expires_in: nil, nonce: nil, include_alg: true
-        @key         = key
-        @key_id      = key_id
+      # @param label [String] Signature label (default: "sig1")
+      # @param nonce [String, nil] Random nonce value
+      # @param tag [String, nil] Application-specific tag
+      def initialize algorithm:, covered_components:, key:, key_id:,
+                     expires_in: nil, include_alg: true, label: 'sig1', nonce: nil, tag: nil
         @algorithm   = Algorithms.resolve algorithm
         @alg_name    = algorithm
         @components  = covered_components
-        @label       = label
-        @tag         = tag
+        @key         = key
+        @key_id      = key_id
+
         @expires_in  = expires_in
-        @nonce       = nonce
         @include_alg = include_alg
+        @label       = label
+        @nonce       = nonce
+        @tag         = tag
       end
 
       # Sign an HTTP request.

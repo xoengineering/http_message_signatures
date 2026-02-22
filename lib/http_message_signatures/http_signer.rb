@@ -29,7 +29,8 @@ module HTTPMessageSignatures
     # @param algorithm [String] Algorithm for RFC 9421 (default: 'rsa-v1_5-sha256')
     # @param covered_components [Array<String>] Components for RFC 9421
     # @param http [HTTP::Client, nil] Custom HTTP client (default: HTTP gem)
-    def initialize key_id:, private_key:, mode: :cavage, algorithm: 'rsa-v1_5-sha256', # rubocop:disable Metrics/ParameterLists
+    def initialize key_id:, private_key:,
+                   mode: :cavage, algorithm: 'rsa-v1_5-sha256',
                    covered_components: nil, http: nil
       @key_id      = key_id
       @private_key = private_key

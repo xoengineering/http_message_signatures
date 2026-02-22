@@ -29,6 +29,9 @@ Metrics/MethodLength:
   Exclude:
     - "spec/**/*"
 
+Metrics/ParameterLists:
+  Enabled: false
+
 Style/AsciiComments:
   Enabled: false
 
