@@ -15,6 +15,8 @@ require_relative 'http_message_signatures/rfc9421/signature_base'
 require_relative 'http_message_signatures/rfc9421/algorithms'
 require_relative 'http_message_signatures/rfc9421/signer'
 require_relative 'http_message_signatures/rfc9421/verifier'
+require_relative 'http_message_signatures/rack_middleware'
+require_relative 'http_message_signatures/http_signer'
 
 # HTTP Message Signatures for the Fediverse
 #

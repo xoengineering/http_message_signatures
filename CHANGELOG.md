@@ -10,3 +10,5 @@
 - RFC 9421 multiple signature support
 - Signature-Input parsing via starry (RFC 8941 Structured Fields)
 - Key helpers: generate and parse RSA and Ed25519 keys
+- Rack middleware for automatic signature verification
+- HTTP.rb signing client for automatic request signing

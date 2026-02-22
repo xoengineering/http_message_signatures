@@ -38,5 +38,6 @@ Gem::Specification.new do |spec|
 
   # Runtime dependencies
   spec.add_dependency 'base64', '~> 0.3'
+  spec.add_dependency 'rack',   '>= 2.0'
   spec.add_dependency 'starry', '~> 0.2'
 end

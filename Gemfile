@@ -2,10 +2,12 @@ source 'https://rubygems.org'
 
 gemspec
 
-gem 'bundler', '~> 4.0'
-gem 'irb',     '~> 1.17'
-gem 'rake',    '~> 13.3'
-gem 'rspec',   '~> 3.13'
+gem 'bundler',   '~> 4.0'
+gem 'http',      '~> 5.0'
+gem 'irb',       '~> 1.17'
+gem 'rack-test', '~> 2.2'
+gem 'rake',      '~> 13.3'
+gem 'rspec',     '~> 3.13'
 
 # Ruby linters
 gem 'rubocop',               '~> 1.84', require: false

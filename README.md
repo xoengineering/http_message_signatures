@@ -13,6 +13,8 @@ and [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421.html)
 - Draft-Cavage       — Sign and verify using the legacy Fediverse standard
 - RFC 9421           — Sign and verify using the final standard
 - Key helpers        — Generate and parse RSA and Ed25519 keys
+- Rack middleware    — Automatic signature verification for incoming requests
+- HTTP.rb client     — Automatic signature signing for outgoing requests
 - Algorithms         — RSA-PSS-SHA512, RSA-V1.5-SHA256, HMAC-SHA256, ECDSA-P256, ECDSA-P384, Ed25519
 - Interop            — Workarounds for Pleroma, PeerTube, etc based on Mastodon's prior art
 
@@ -193,6 +195,60 @@ results.each { puts "#{it.label}: #{it.verified}" }
 # Or list available labels
 verifier.labels headers # => ['sig1', 'sig2']
 ```
+
+### Rack Middleware
+
+Automatically verify signatures on incoming requests:
+
+```ruby
+# config.ru
+use HTTPMessageSignatures::RackMiddleware do |key_id|
+  fetch_public_key key_id
+end
+```
+
+With options:
+
+```ruby
+use HTTPMessageSignatures::RackMiddleware,
+    paths:      ['/inbox'],
+    clock_skew: 300,
+    on_failure: ->(_env, _error) { [403, {}, ['Forbidden']] } do |key_id|
+  fetch_public_key key_id
+end
+```
+
+The middleware auto-detects the signature format (draft-cavage or RFC 9421)
+and sets `env['http_signature.verified']` on success. Unsigned requests pass
+through. Returns 401 by default on verification failure.
+
+### HTTP.rb Signing Client
+
+Automatically sign outgoing requests using the `http` gem:
+
+```ruby
+client = HTTPMessageSignatures::HTTPSigner.new(
+  key_id:      'https://example.com/users/alice#main-key',
+  private_key: private_key
+)
+
+response = client.post 'https://remote.example/inbox',
+                       headers: { 'Content-Type' => 'application/activity+json' },
+                       body:    '{"type":"Follow"}'
+```
+
+RFC 9421 mode:
+
+```ruby
+client = HTTPMessageSignatures::HTTPSigner.new(
+  key_id:      'my-key-id',
+  private_key: private_key,
+  mode:        :rfc9421,
+  algorithm:   'ed25519'
+)
+```
+
+Supports `get`, `post`, `put`, `patch`, `delete`, and `head`.
 
 ### Supported Algorithms
 
