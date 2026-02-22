@@ -14,7 +14,7 @@ Gem::Specification.new do |spec|
     Supports RSA-SHA256, RSA-PSS, HMAC-SHA256, ECDSA, and Ed25519.
   DESCRIPTION
 
-  spec.license = 'AGPL-3.0'
+  spec.license = 'MIT'
 
   spec.metadata['source_code_uri'] = spec.homepage
   spec.metadata['changelog_uri']   = "#{spec.homepage}/blob/main/CHANGELOG.md"
