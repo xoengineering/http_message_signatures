@@ -1,4 +1,4 @@
-RSpec.describe HttpMessageSignatures::RFC9421::ComponentResolver do
+RSpec.describe HTTPMessageSignatures::RFC9421::ComponentResolver do
   subject(:resolver) do
     described_class.new(
       method:  'POST',
@@ -44,7 +44,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::ComponentResolver do
     end
 
     it 'resolves @query-param with name parameter' do
-      qp = HttpMessageSignatures::RFC9421::ComponentIdentifier.new('@query-param', 'name' => 'Pet')
+      qp = HTTPMessageSignatures::RFC9421::ComponentIdentifier.new('@query-param', 'name' => 'Pet')
       expect(resolver.resolve(qp)).to eq 'dog'
     end
 
@@ -72,29 +72,29 @@ RSpec.describe HttpMessageSignatures::RFC9421::ComponentResolver do
   describe 'error handling' do
     it 'raises for unknown derived components' do
       expect { resolver.resolve('@unknown') }
-        .to raise_error HttpMessageSignatures::ParseError, /Unknown derived component/
+        .to raise_error HTTPMessageSignatures::ParseError, /Unknown derived component/
     end
 
     it 'raises for missing header fields' do
       expect { resolver.resolve('x-missing') }
-        .to raise_error HttpMessageSignatures::ParseError, /Header field not found/
+        .to raise_error HTTPMessageSignatures::ParseError, /Header field not found/
     end
 
     it 'raises for @method without a request' do
       bare = described_class.new(headers: {})
       expect { bare.resolve('@method') }
-        .to raise_error HttpMessageSignatures::ParseError, /requires a request/
+        .to raise_error HTTPMessageSignatures::ParseError, /requires a request/
     end
 
     it 'raises for @status without a response' do
       expect { resolver.resolve('@status') }
-        .to raise_error HttpMessageSignatures::ParseError, /requires a response/
+        .to raise_error HTTPMessageSignatures::ParseError, /requires a response/
     end
 
     it 'raises for @query-param with missing parameter' do
-      qp = HttpMessageSignatures::RFC9421::ComponentIdentifier.new('@query-param', 'name' => 'missing')
+      qp = HTTPMessageSignatures::RFC9421::ComponentIdentifier.new('@query-param', 'name' => 'missing')
       expect { resolver.resolve(qp) }
-        .to raise_error HttpMessageSignatures::ParseError, /Query parameter not found/
+        .to raise_error HTTPMessageSignatures::ParseError, /Query parameter not found/
     end
   end
 

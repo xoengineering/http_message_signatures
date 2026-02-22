@@ -1,4 +1,4 @@
-module HttpMessageSignatures
+module HTTPMessageSignatures
   module Cavage
     # Builds the signing string for draft-cavage HTTP signatures.
     #

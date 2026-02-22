@@ -1,6 +1,6 @@
 require 'openssl'
 
-module HttpMessageSignatures
+module HTTPMessageSignatures
   module RFC9421
     # Algorithm implementations for RFC 9421 Section 3.3.
     module Algorithms

@@ -1,7 +1,7 @@
 require 'base64'
 require 'starry'
 
-module HttpMessageSignatures
+module HTTPMessageSignatures
   module RFC9421
     # Verifies HTTP message signatures per RFC 9421.
     #

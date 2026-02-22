@@ -1,6 +1,6 @@
 require 'openssl'
 
-RSpec.describe HttpMessageSignatures::Cavage::Signer do
+RSpec.describe HTTPMessageSignatures::Cavage::Signer do
   let(:rsa_key) { OpenSSL::PKey::RSA.generate 2048 }
   let(:key_id)  { 'https://example.com/users/alice#main-key' }
 
@@ -34,7 +34,7 @@ RSpec.describe HttpMessageSignatures::Cavage::Signer do
                            headers: headers,
                            body:    '{"type":"Create"}'
 
-      sig = HttpMessageSignatures::Cavage::SignatureHeader.parse result['Signature']
+      sig = HTTPMessageSignatures::Cavage::SignatureHeader.parse result['Signature']
 
       expect(sig.key_id).to        eq key_id
       expect(sig.algorithm).to     eq 'rsa-sha256'
@@ -79,9 +79,9 @@ RSpec.describe HttpMessageSignatures::Cavage::Signer do
                            headers: headers,
                            body:    body
 
-      sig = HttpMessageSignatures::Cavage::SignatureHeader.parse result['Signature']
+      sig = HTTPMessageSignatures::Cavage::SignatureHeader.parse result['Signature']
 
-      signing_string = HttpMessageSignatures::Cavage::SigningString
+      signing_string = HTTPMessageSignatures::Cavage::SigningString
                        .build method:         'POST',
                               path:           '/inbox',
                               signed_headers: sig.headers,
@@ -100,7 +100,7 @@ RSpec.describe HttpMessageSignatures::Cavage::Signer do
                            body:           '{"type":"Create"}',
                            signed_headers: %w[(request-target) host date]
 
-      sig = HttpMessageSignatures::Cavage::SignatureHeader.parse result['Signature']
+      sig = HTTPMessageSignatures::Cavage::SignatureHeader.parse result['Signature']
 
       expect(sig.headers).to eq %w[(request-target) host date]
     end
@@ -111,7 +111,7 @@ RSpec.describe HttpMessageSignatures::Cavage::Signer do
                            headers: headers,
                            body:    '{"type":"Create"}'
 
-      sig = HttpMessageSignatures::Cavage::SignatureHeader.parse result['Signature']
+      sig = HTTPMessageSignatures::Cavage::SignatureHeader.parse result['Signature']
 
       expect(sig.headers).to eq %w[(request-target) host date digest content-type]
     end
@@ -121,7 +121,7 @@ RSpec.describe HttpMessageSignatures::Cavage::Signer do
                            path:    '/users/alice',
                            headers: { 'Host' => 'remote.example', 'Date' => 'Sun, 09 Feb 2025 07:30:00 GMT' }
 
-      sig = HttpMessageSignatures::Cavage::SignatureHeader.parse result['Signature']
+      sig = HTTPMessageSignatures::Cavage::SignatureHeader.parse result['Signature']
 
       expect(sig.headers).to eq %w[(request-target) host date]
     end

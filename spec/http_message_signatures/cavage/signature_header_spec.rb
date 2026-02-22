@@ -1,4 +1,4 @@
-RSpec.describe HttpMessageSignatures::Cavage::SignatureHeader do
+RSpec.describe HTTPMessageSignatures::Cavage::SignatureHeader do
   describe '.parse' do
     it 'parses a standard Mastodon-style Signature header' do
       header = 'keyId="https://mastodon.social/users/alice#main-key",' \
@@ -39,19 +39,19 @@ RSpec.describe HttpMessageSignatures::Cavage::SignatureHeader do
       header = 'algorithm="rsa-sha256",signature="abc=="'
 
       expect { described_class.parse header }
-        .to raise_error HttpMessageSignatures::ParseError, /keyId/
+        .to raise_error HTTPMessageSignatures::ParseError, /keyId/
     end
 
     it 'raises ParseError for missing signature' do
       header = 'keyId="https://example.com/key",algorithm="rsa-sha256"'
 
       expect { described_class.parse header }
-        .to raise_error HttpMessageSignatures::ParseError, /signature/
+        .to raise_error HTTPMessageSignatures::ParseError, /signature/
     end
 
     it 'raises ParseError for empty header' do
       expect { described_class.parse '' }
-        .to raise_error HttpMessageSignatures::ParseError
+        .to raise_error HTTPMessageSignatures::ParseError
     end
 
     it 'handles values with commas inside quotes' do

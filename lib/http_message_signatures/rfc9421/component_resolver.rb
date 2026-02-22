@@ -1,6 +1,6 @@
 require 'uri'
 
-module HttpMessageSignatures
+module HTTPMessageSignatures
   module RFC9421
     # Resolves HTTP message component values per RFC 9421 Section 2.
     #

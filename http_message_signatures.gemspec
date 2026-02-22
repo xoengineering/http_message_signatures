@@ -2,7 +2,7 @@ require_relative 'lib/http_message_signatures/version'
 
 Gem::Specification.new do |spec|
   spec.name     = 'http_message_signatures'
-  spec.version  = HttpMessageSignatures::VERSION
+  spec.version  = HTTPMessageSignatures::VERSION
   spec.authors  = ['Shane Becker']
   spec.email    = ['veganstraightedge@gmail.com']
   spec.homepage = 'https://github.com/xoengineering/http_message_signatures'

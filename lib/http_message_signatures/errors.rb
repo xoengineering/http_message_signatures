@@ -1,4 +1,4 @@
-module HttpMessageSignatures
+module HTTPMessageSignatures
   # Base error class for all HTTP Message Signatures errors
   class Error < StandardError; end
 

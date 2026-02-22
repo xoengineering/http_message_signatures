@@ -1,4 +1,4 @@
-RSpec.describe HttpMessageSignatures::RFC9421::SignatureParams do
+RSpec.describe HTTPMessageSignatures::RFC9421::SignatureParams do
   describe '.parse' do
     it 'parses a simple covered components list with params' do
       input = '("@method" "@authority" "@path");created=1618884473;keyid="test-key-rsa-pss"'
@@ -29,7 +29,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::SignatureParams do
       expect(params.components.length).to eq 3
       expect(params.components[0]).to eq '@authority'
       expect(params.components[1]).to eq 'content-digest'
-      expect(params.components[2]).to be_a HttpMessageSignatures::RFC9421::ComponentIdentifier
+      expect(params.components[2]).to be_a HTTPMessageSignatures::RFC9421::ComponentIdentifier
       expect(params.components[2].name).to eq '@query-param'
       expect(params.components[2].params).to eq({ 'name' => 'Pet' })
     end
@@ -63,7 +63,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::SignatureParams do
 
     it 'raises ParseError for invalid input' do
       expect { described_class.parse 'not-valid' }
-        .to raise_error HttpMessageSignatures::ParseError
+        .to raise_error HTTPMessageSignatures::ParseError
     end
   end
 
@@ -98,7 +98,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::SignatureParams do
     end
 
     it 'serializes component identifiers with parameters' do
-      qp = HttpMessageSignatures::RFC9421::ComponentIdentifier.new('@query-param', 'name' => 'Pet')
+      qp = HTTPMessageSignatures::RFC9421::ComponentIdentifier.new('@query-param', 'name' => 'Pet')
       params = described_class.new(
         components: ['@authority', 'content-digest', qp],
         created:    1_618_884_473,

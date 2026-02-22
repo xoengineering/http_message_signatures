@@ -1,6 +1,6 @@
 require 'base64'
 
-module HttpMessageSignatures
+module HTTPMessageSignatures
   module RFC9421
     # Signs HTTP messages per RFC 9421.
     #

@@ -1,4 +1,4 @@
-module HttpMessageSignatures
+module HTTPMessageSignatures
   module RFC9421
     # Constructs the signature base string per RFC 9421 Section 2.5.
     #

@@ -1,6 +1,6 @@
 require 'starry'
 
-module HttpMessageSignatures
+module HTTPMessageSignatures
   module RFC9421
     # Represents RFC 9421 signature parameters: the covered components
     # and metadata (created, expires, nonce, alg, keyid, tag).

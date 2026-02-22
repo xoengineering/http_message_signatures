@@ -1,7 +1,7 @@
-RSpec.describe HttpMessageSignatures::RFC9421::SignatureBase do
+RSpec.describe HTTPMessageSignatures::RFC9421::SignatureBase do
   describe '.create' do
     it 'builds the signature base from RFC 9421 Figure 1' do
-      params = HttpMessageSignatures::RFC9421::SignatureParams.new(
+      params = HTTPMessageSignatures::RFC9421::SignatureParams.new(
         components: %w[@method @authority @path content-digest content-length content-type],
         created:    1_618_884_473,
         keyid:      'test-key-rsa-pss'
@@ -35,7 +35,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::SignatureBase do
     end
 
     it 'builds signature base with empty covered components' do
-      params = HttpMessageSignatures::RFC9421::SignatureParams.new(
+      params = HTTPMessageSignatures::RFC9421::SignatureParams.new(
         components: [],
         created:    1_618_884_473,
         keyid:      'test-key-rsa-pss'
@@ -54,8 +54,8 @@ RSpec.describe HttpMessageSignatures::RFC9421::SignatureBase do
     end
 
     it 'builds signature base with @query-param component' do
-      qp = HttpMessageSignatures::RFC9421::ComponentIdentifier.new('@query-param', 'name' => 'Pet')
-      params = HttpMessageSignatures::RFC9421::SignatureParams.new(
+      qp = HTTPMessageSignatures::RFC9421::ComponentIdentifier.new('@query-param', 'name' => 'Pet')
+      params = HTTPMessageSignatures::RFC9421::SignatureParams.new(
         components: ['@method', qp],
         created:    1_618_884_473,
         keyid:      'test-key'
@@ -78,7 +78,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::SignatureBase do
     end
 
     it 'raises on duplicate component identifiers' do
-      params = HttpMessageSignatures::RFC9421::SignatureParams.new(
+      params = HTTPMessageSignatures::RFC9421::SignatureParams.new(
         components: %w[@method @method],
         created:    1_618_884_473,
         keyid:      'test-key'
@@ -91,11 +91,11 @@ RSpec.describe HttpMessageSignatures::RFC9421::SignatureBase do
           url:              'https://example.com/',
           headers:          {}
         )
-      end.to raise_error HttpMessageSignatures::ParseError, /Duplicate/
+      end.to raise_error HTTPMessageSignatures::ParseError, /Duplicate/
     end
 
     it 'builds signature base for a response with @status' do
-      params = HttpMessageSignatures::RFC9421::SignatureParams.new(
+      params = HTTPMessageSignatures::RFC9421::SignatureParams.new(
         components: %w[@status content-type],
         created:    1_618_884_473,
         keyid:      'test-key'

@@ -1,4 +1,4 @@
-module HttpMessageSignatures
+module HTTPMessageSignatures
   module Cavage
     # Parses and serializes draft-cavage Signature headers.
     #

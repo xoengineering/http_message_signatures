@@ -1,4 +1,4 @@
-module HttpMessageSignatures
+module HTTPMessageSignatures
   module RFC9421
     # Represents a component identifier with optional parameters.
     #

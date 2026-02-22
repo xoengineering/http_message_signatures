@@ -1,6 +1,6 @@
 require 'openssl'
 
-RSpec.describe HttpMessageSignatures::RFC9421::Signer do
+RSpec.describe HTTPMessageSignatures::RFC9421::Signer do
   let(:ed25519_key) { OpenSSL::PKey.generate_key 'ED25519' }
   let(:rsa_key) { OpenSSL::PKey::RSA.generate 2048 }
   let(:hmac_key) { OpenSSL::Random.random_bytes 32 }

@@ -2,7 +2,7 @@ require 'openssl'
 require 'base64'
 require 'time'
 
-module HttpMessageSignatures
+module HTTPMessageSignatures
   module Cavage
     # Signs outgoing HTTP requests using draft-cavage HTTP signatures.
     #

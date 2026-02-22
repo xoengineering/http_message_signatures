@@ -1,13 +1,13 @@
-RSpec.describe HttpMessageSignatures do
+RSpec.describe HTTPMessageSignatures do
   it 'has a version number' do
-    expect(HttpMessageSignatures::VERSION).not_to be_nil
+    expect(HTTPMessageSignatures::VERSION).not_to be_nil
   end
 
   it 'defines error classes' do
-    expect(HttpMessageSignatures::Error).to             be < StandardError
-    expect(HttpMessageSignatures::SigningError).to      be < HttpMessageSignatures::Error
-    expect(HttpMessageSignatures::VerificationError).to be < HttpMessageSignatures::Error
-    expect(HttpMessageSignatures::ParseError).to        be < HttpMessageSignatures::Error
-    expect(HttpMessageSignatures::KeyError).to          be < HttpMessageSignatures::Error
+    expect(HTTPMessageSignatures::Error).to             be < StandardError
+    expect(HTTPMessageSignatures::SigningError).to      be < HTTPMessageSignatures::Error
+    expect(HTTPMessageSignatures::VerificationError).to be < HTTPMessageSignatures::Error
+    expect(HTTPMessageSignatures::ParseError).to        be < HTTPMessageSignatures::Error
+    expect(HTTPMessageSignatures::KeyError).to          be < HTTPMessageSignatures::Error
   end
 end

@@ -1,6 +1,6 @@
 require 'openssl'
 
-RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
+RSpec.describe HTTPMessageSignatures::RFC9421::Verifier do
   let(:verifier) { described_class.new }
 
   describe '#verify' do
@@ -8,7 +8,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
       let(:key) { OpenSSL::PKey.generate_key 'ED25519' }
 
       it 'verifies a valid signature' do
-        signer = HttpMessageSignatures::RFC9421::Signer.new(
+        signer = HTTPMessageSignatures::RFC9421::Signer.new(
           key:                key,
           key_id:             'ed-key',
           algorithm:          'ed25519',
@@ -34,7 +34,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
       end
 
       it 'rejects tampered headers' do
-        signer = HttpMessageSignatures::RFC9421::Signer.new(
+        signer = HTTPMessageSignatures::RFC9421::Signer.new(
           key:                key,
           key_id:             'ed-key',
           algorithm:          'ed25519',
@@ -63,7 +63,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
       let(:key) { OpenSSL::PKey::RSA.generate 2048 }
 
       it 'verifies a valid signature' do
-        signer = HttpMessageSignatures::RFC9421::Signer.new(
+        signer = HTTPMessageSignatures::RFC9421::Signer.new(
           key:                key,
           key_id:             'rsa-key',
           algorithm:          'rsa-pss-sha512',
@@ -90,7 +90,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
       let(:key) { OpenSSL::Random.random_bytes 32 }
 
       it 'verifies with shared secret' do
-        signer = HttpMessageSignatures::RFC9421::Signer.new(
+        signer = HTTPMessageSignatures::RFC9421::Signer.new(
           key:                key,
           key_id:             'shared-key',
           algorithm:          'hmac-sha256',
@@ -113,7 +113,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
       end
 
       it 'rejects wrong key' do
-        signer = HttpMessageSignatures::RFC9421::Signer.new(
+        signer = HTTPMessageSignatures::RFC9421::Signer.new(
           key:                key,
           key_id:             'shared-key',
           algorithm:          'hmac-sha256',
@@ -142,7 +142,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
       let(:key) { OpenSSL::PKey::EC.generate 'prime256v1' }
 
       it 'verifies a valid signature' do
-        signer = HttpMessageSignatures::RFC9421::Signer.new(
+        signer = HTTPMessageSignatures::RFC9421::Signer.new(
           key:                key,
           key_id:             'ec-key',
           algorithm:          'ecdsa-p256-sha256',
@@ -172,7 +172,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
           url:     'https://example.com/',
           headers: { 'Signature' => 'sig1=:abc=:' }
         ) { |_key_id, _alg| 'unused' }
-      end.to raise_error HttpMessageSignatures::ParseError, /Missing Signature-Input/
+      end.to raise_error HTTPMessageSignatures::ParseError, /Missing Signature-Input/
     end
 
     it 'raises for missing Signature header' do
@@ -182,12 +182,12 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
           url:     'https://example.com/',
           headers: { 'Signature-Input' => 'sig1=();created=123;keyid="k";alg="ed25519"' }
         ) { |_key_id, _alg| 'unused' }
-      end.to raise_error HttpMessageSignatures::ParseError, /Missing Signature/
+      end.to raise_error HTTPMessageSignatures::ParseError, /Missing Signature/
     end
 
     it 'verifies by specific label' do
       key = OpenSSL::PKey.generate_key 'ED25519'
-      signer = HttpMessageSignatures::RFC9421::Signer.new(
+      signer = HTTPMessageSignatures::RFC9421::Signer.new(
         key:                key,
         key_id:             'ed-key',
         algorithm:          'ed25519',
@@ -218,7 +218,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
     let(:rsa_key) { OpenSSL::PKey::RSA.generate 2048 }
 
     it 'verifies multiple signatures on a single message' do
-      signer_a = HttpMessageSignatures::RFC9421::Signer.new(
+      signer_a = HTTPMessageSignatures::RFC9421::Signer.new(
         key:                ed_key,
         key_id:             'ed-key',
         algorithm:          'ed25519',
@@ -226,7 +226,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
         label:              'sig1'
       )
 
-      signer_b = HttpMessageSignatures::RFC9421::Signer.new(
+      signer_b = HTTPMessageSignatures::RFC9421::Signer.new(
         key:                rsa_key,
         key_id:             'rsa-key',
         algorithm:          'rsa-pss-sha512',
@@ -258,11 +258,11 @@ RSpec.describe HttpMessageSignatures::RFC9421::Verifier do
       ed_key = OpenSSL::PKey.generate_key 'ED25519'
       rsa_key = OpenSSL::PKey::RSA.generate 2048
 
-      signer_a = HttpMessageSignatures::RFC9421::Signer.new(
+      signer_a = HTTPMessageSignatures::RFC9421::Signer.new(
         key: ed_key, key_id: 'ed-key', algorithm: 'ed25519',
         covered_components: %w[@method], label: 'sig1'
       )
-      signer_b = HttpMessageSignatures::RFC9421::Signer.new(
+      signer_b = HTTPMessageSignatures::RFC9421::Signer.new(
         key: rsa_key, key_id: 'rsa-key', algorithm: 'rsa-pss-sha512',
         covered_components: %w[@method], label: 'sig2'
       )

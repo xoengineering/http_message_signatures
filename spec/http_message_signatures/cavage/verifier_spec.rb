@@ -1,12 +1,12 @@
 require 'openssl'
 
-RSpec.describe HttpMessageSignatures::Cavage::Verifier do
+RSpec.describe HTTPMessageSignatures::Cavage::Verifier do
   let(:rsa_key)    { OpenSSL::PKey::RSA.generate 2048 }
   let(:public_key) { rsa_key.public_key }
   let(:key_id)     { 'https://example.com/users/alice#main-key' }
 
   let :signer do
-    HttpMessageSignatures::Cavage::Signer.new key_id: key_id, private_key: rsa_key
+    HTTPMessageSignatures::Cavage::Signer.new key_id: key_id, private_key: rsa_key
   end
 
   let(:verifier) { described_class.new }
@@ -75,7 +75,7 @@ RSpec.describe HttpMessageSignatures::Cavage::Verifier do
                         path:    '/inbox',
                         headers: { 'Host' => 'example.com' },
                         body:    '') { |_key_id| public_key }
-      end.to raise_error HttpMessageSignatures::VerificationError, /Signature header/i
+      end.to raise_error HTTPMessageSignatures::VerificationError, /Signature header/i
     end
 
     it 'raises KeyError when the key resolver returns nil' do
@@ -84,7 +84,7 @@ RSpec.describe HttpMessageSignatures::Cavage::Verifier do
                         path:    '/inbox',
                         headers: signed_headers,
                         body:    '{"type":"Create"}') { |_key_id| nil }
-      end.to raise_error HttpMessageSignatures::KeyError, /key_id/
+      end.to raise_error HTTPMessageSignatures::KeyError, /key_id/
     end
 
     it 'verifies a GET request without body' do
@@ -312,7 +312,7 @@ RSpec.describe HttpMessageSignatures::Cavage::Verifier do
                          path:    '/inbox',
                          headers: signed_headers,
                          body:    '{"type":"Delete"}') { |_key_id| public_key }
-      end.to raise_error HttpMessageSignatures::VerificationError, /signature/i
+      end.to raise_error HTTPMessageSignatures::VerificationError, /signature/i
     end
   end
 end

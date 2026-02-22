@@ -1,4 +1,4 @@
-RSpec.describe HttpMessageSignatures::Cavage::SigningString do
+RSpec.describe HTTPMessageSignatures::Cavage::SigningString do
   describe '.build' do
     let :headers do
       {
@@ -79,7 +79,7 @@ RSpec.describe HttpMessageSignatures::Cavage::SigningString do
                               path:           '/inbox',
                               signed_headers: %w[(request-target) host date digest],
                               headers:        { 'Host' => 'example.com', 'Date' => 'now' }
-      end.to raise_error HttpMessageSignatures::SigningError, /digest/i
+      end.to raise_error HTTPMessageSignatures::SigningError, /digest/i
     end
   end
 end

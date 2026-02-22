@@ -1,6 +1,6 @@
 require 'openssl'
 
-RSpec.describe HttpMessageSignatures::RFC9421::Algorithms do
+RSpec.describe HTTPMessageSignatures::RFC9421::Algorithms do
   let(:data) { 'test data to sign' }
 
   describe '.resolve' do
@@ -15,7 +15,7 @@ RSpec.describe HttpMessageSignatures::RFC9421::Algorithms do
 
     it 'raises for unknown algorithms' do
       expect { described_class.resolve('unknown') }
-        .to raise_error HttpMessageSignatures::ParseError, /Unknown algorithm/
+        .to raise_error HTTPMessageSignatures::ParseError, /Unknown algorithm/
     end
   end
 
