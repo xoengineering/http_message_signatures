@@ -30,6 +30,12 @@ And then execute:
 bundle install
 ```
 
+Or install it yourself as:
+
+```ruby
+gem install http_message_signatures
+```
+
 ## Usage
 
 ### Key Management
@@ -48,14 +54,14 @@ Parse PEM keys:
 
 ```ruby
 private_key = HTTPMessageSignatures::Keys.parse_private_key File.read('private.pem')
-public_key  = HTTPMessageSignatures::Keys.parse_public_key File.read('public.pem')
+public_key  = HTTPMessageSignatures::Keys.parse_public_key  File.read('public.pem')
 ```
 
 Export to PEM:
 
 ```ruby
-HTTPMessageSignatures::Keys.to_pem key                      # => public PEM
-HTTPMessageSignatures::Keys.to_pem key, private_key: true   # => private PEM
+HTTPMessageSignatures::Keys.to_pem key                    # => public PEM
+HTTPMessageSignatures::Keys.to_pem key, private_key: true # => private PEM
 ```
 
 ### Draft-Cavage (Legacy Fediverse)
@@ -79,7 +85,7 @@ headers = signer.sign(
   },
   body:    '{"type":"Follow"}'
 )
-# headers now includes Signature, Date, and Digest
+# Returns a new hash with Signature, Date, and Digest headers added
 ```
 
 #### Verifying a request
@@ -97,14 +103,14 @@ result = verifier.verify(
 ```
 
 The verifier handles interop quirks:
-- Mastodon's query-string-stripping from `(request-target)`
+- Mastodon's query-string-stripping from (`request-target`)
 - Configurable clock skew (default 12 hours, `clock_skew: nil` to disable)
 - Multiple digest format parsing
 
 ### RFC 9421 (Final Standard)
 
-The modern standard with broader algorithm support, multiple signatures,
-and explicit component coverage.
+The modern standard with broader algorithm support,
+multiple signatures, and explicit component coverage.
 
 #### Signing a request
 
@@ -119,11 +125,9 @@ signer = HTTPMessageSignatures::RFC9421::Signer.new(
 headers = signer.sign(
   method:  'POST',
   url:     'https://remote.example/inbox',
-  headers: {
-    'Content-Type' => 'application/activity+json'
-  }
+  headers: { 'Content-Type' => 'application/activity+json' }
 )
-# headers now includes Signature-Input and Signature
+# Returns a new hash with Signature-Input and Signature headers added
 ```
 
 Optional parameters:
@@ -159,7 +163,7 @@ result = verifier.verify(
   method:  'POST',
   url:     'https://example.com/inbox',
   headers: request_headers
-) { |key_id, algorithm| fetch_public_key(key_id) }
+) { |key_id, algorithm| fetch_public_key key_id }
 
 result.verified   # => true or false
 result.key_id     # => 'my-key-id'
@@ -174,30 +178,32 @@ A message can carry multiple independent signatures:
 
 ```ruby
 # Sign with two different keys
-headers = signer_one.sign(method: 'POST', url: url, headers: headers)
-headers = signer_two.sign(method: 'POST', url: url, headers: headers)
+headers = signer_one.sign method: 'POST', url: url, headers: headers
+headers = signer_two.sign method: 'POST', url: url, headers: headers
 
 # Verify all signatures at once
 results = verifier.verify_all(
-  method: 'POST', url: url, headers: headers
-) { |key_id, algorithm| fetch_key(key_id) }
+  method:  'POST',
+  url:     url,
+  headers: headers
+) { |key_id, algorithm| fetch_key key_id }
 
-results.each { |r| puts "#{r.label}: #{r.verified}" }
+results.each { puts "#{it.label}: #{it.verified}" }
 
 # Or list available labels
-verifier.labels(headers) # => ['sig1', 'sig2']
+verifier.labels headers # => ['sig1', 'sig2']
 ```
 
 ### Supported Algorithms
 
-| Algorithm            | Name                | Key Type     |
-|----------------------|---------------------|--------------|
-| RSA-PSS-SHA512       | `rsa-pss-sha512`    | RSA          |
-| RSASSA-PKCS1-v1_5    | `rsa-v1_5-sha256`   | RSA          |
-| HMAC-SHA256          | `hmac-sha256`       | Shared secret|
-| ECDSA P-256          | `ecdsa-p256-sha256` | EC P-256     |
-| ECDSA P-384          | `ecdsa-p384-sha384` | EC P-384     |
-| Ed25519              | `ed25519`           | Ed25519      |
+| Algorithm            | Name                | Key Type      |
+|----------------------|---------------------|---------------|
+| RSA-PSS-SHA512       | `rsa-pss-sha512`    | RSA           |
+| RSASSA-PKCS1-v1_5    | `rsa-v1_5-sha256`   | RSA           |
+| HMAC-SHA256          | `hmac-sha256`       | Shared secret |
+| ECDSA P-256          | `ecdsa-p256-sha256` | EC P-256      |
+| ECDSA P-384          | `ecdsa-p384-sha384` | EC P-384      |
+| Ed25519              | `ed25519`           | Ed25519       |
 
 ## Development
 
@@ -223,4 +229,4 @@ The gem is available as open source under the terms of the
 - [HTTP Signatures (draft-cavage)](https://datatracker.ietf.org/doc/html/draft-cavage-http-signatures)
 - [RFC 9421 — HTTP Message Signatures](https://www.rfc-editor.org/rfc/rfc9421.html)
 - [RFC 8941 — Structured Field Values for HTTP](https://www.rfc-editor.org/rfc/rfc8941.html)
-- [ActivityPub](https://www.w3.org/TR/activitypub/)
+- [ActivityPub](https://www.w3.org/TR/activitypub)
