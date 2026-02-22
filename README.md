@@ -10,11 +10,11 @@ and [RFC 9421](https://www.rfc-editor.org/rfc/rfc9421.html)
 ## Features
 
 - Framework agnostic — Works with any Ruby framework or plain scripts
-- Draft-Cavage     — Sign and verify using the legacy Fediverse standard
-- RFC 9421         — Sign and verify using the final standard
-- Key helpers      — Generate and parse RSA and Ed25519 keys
-- Algorithms       — RSA-PSS-SHA512, RSA-V1.5-SHA256, HMAC-SHA256, ECDSA-P256, ECDSA-P384, Ed25519
-- Interop          — Battle-tested workarounds for Pleroma, PeerTube, etc.
+- Draft-Cavage       — Sign and verify using the legacy Fediverse standard
+- RFC 9421           — Sign and verify using the final standard
+- Key helpers        — Generate and parse RSA and Ed25519 keys
+- Algorithms         — RSA-PSS-SHA512, RSA-V1.5-SHA256, HMAC-SHA256, ECDSA-P256, ECDSA-P384, Ed25519
+- Interop            — Workarounds for Pleroma, PeerTube, etc based on Mastodon's prior art
 
 ## Installation
 
@@ -47,8 +47,8 @@ ed_key = HTTPMessageSignatures::Keys.generate_ed25519
 Parse PEM keys:
 
 ```ruby
-private_key = HTTPMessageSignatures::Keys.parse_private_key File.read("private.pem")
-public_key  = HTTPMessageSignatures::Keys.parse_public_key  File.read("public.pem")
+private_key = HTTPMessageSignatures::Keys.parse_private_key File.read('private.pem')
+public_key  = HTTPMessageSignatures::Keys.parse_public_key File.read('public.pem')
 ```
 
 Export to PEM:
@@ -66,18 +66,18 @@ This is what Mastodon, Pleroma, PeerTube, and most Fediverse software uses today
 
 ```ruby
 signer = HTTPMessageSignatures::Cavage::Signer.new(
-  key_id:      "https://example.com/users/alice#main-key",
+  key_id:      'https://example.com/users/alice#main-key',
   private_key: private_key
 )
 
 headers = signer.sign(
-  method: "POST",
-  path:   "/inbox",
+  method:  'POST',
+  path:    '/inbox',
   headers: {
-    "Host"         => "remote.example",
-    "Content-Type" => "application/activity+json"
+    'Host'         => 'remote.example',
+    'Content-Type' => 'application/activity+json'
   },
-  body: '{"type":"Follow"}'
+  body:    '{"type":"Follow"}'
 )
 # headers now includes Signature, Date, and Digest
 ```
@@ -88,8 +88,8 @@ headers = signer.sign(
 verifier = HTTPMessageSignatures::Cavage::Verifier.new
 
 result = verifier.verify(
-  method:  "POST",
-  path:    "/inbox",
+  method:  'POST',
+  path:    '/inbox',
   headers: request_headers,
   body:    request_body
 ) { |key_id| fetch_public_key(key_id) }
@@ -111,16 +111,16 @@ and explicit component coverage.
 ```ruby
 signer = HTTPMessageSignatures::RFC9421::Signer.new(
   key:                private_key,
-  key_id:             "my-key-id",
-  algorithm:          "ed25519",
+  key_id:             'my-key-id',
+  algorithm:          'ed25519',
   covered_components: %w[@method @authority @path content-type]
 )
 
 headers = signer.sign(
-  method: "POST",
-  url:    "https://remote.example/inbox",
+  method:  'POST',
+  url:     'https://remote.example/inbox',
   headers: {
-    "Content-Type" => "application/activity+json"
+    'Content-Type' => 'application/activity+json'
   }
 )
 # headers now includes Signature-Input and Signature
@@ -131,11 +131,11 @@ Optional parameters:
 ```ruby
 signer = HTTPMessageSignatures::RFC9421::Signer.new(
   key:                private_key,
-  key_id:             "my-key-id",
-  algorithm:          "rsa-pss-sha512",
+  key_id:             'my-key-id',
+  algorithm:          'rsa-pss-sha512',
   covered_components: %w[@method @authority @path],
-  label:              "my-sig",     # default: "sig1"
-  tag:                "my-app",     # application-specific tag
+  label:              'my-sig',     # default: 'sig1'
+  tag:                'my-app',     # application-specific tag
   expires_in:         300,          # seconds until expiration
   nonce:              SecureRandom.hex(16)
 )
@@ -145,8 +145,8 @@ signer = HTTPMessageSignatures::RFC9421::Signer.new(
 
 ```ruby
 headers = signer.sign_response(
-  status: 200,
-  headers: { "Content-Type" => "application/json" }
+  status:  200,
+  headers: { 'Content-Type' => 'application/json' }
 )
 ```
 
@@ -156,16 +156,16 @@ headers = signer.sign_response(
 verifier = HTTPMessageSignatures::RFC9421::Verifier.new
 
 result = verifier.verify(
-  method:  "POST",
-  url:     "https://example.com/inbox",
+  method:  'POST',
+  url:     'https://example.com/inbox',
   headers: request_headers
 ) { |key_id, algorithm| fetch_public_key(key_id) }
 
 result.verified   # => true or false
-result.key_id     # => "my-key-id"
-result.algorithm  # => "ed25519"
-result.label      # => "sig1"
-result.components # => ["@method", "@authority", ...]
+result.key_id     # => 'my-key-id'
+result.algorithm  # => 'ed25519'
+result.label      # => 'sig1'
+result.components # => ['@method', '@authority', ...]
 ```
 
 #### Multiple signatures
@@ -174,18 +174,18 @@ A message can carry multiple independent signatures:
 
 ```ruby
 # Sign with two different keys
-headers = signer_one.sign(method: "POST", url: url, headers: headers)
-headers = signer_two.sign(method: "POST", url: url, headers: headers)
+headers = signer_one.sign(method: 'POST', url: url, headers: headers)
+headers = signer_two.sign(method: 'POST', url: url, headers: headers)
 
 # Verify all signatures at once
 results = verifier.verify_all(
-  method: "POST", url: url, headers: headers
+  method: 'POST', url: url, headers: headers
 ) { |key_id, algorithm| fetch_key(key_id) }
 
 results.each { |r| puts "#{r.label}: #{r.verified}" }
 
 # Or list available labels
-verifier.labels(headers)  # => ["sig1", "sig2"]
+verifier.labels(headers) # => ['sig1', 'sig2']
 ```
 
 ### Supported Algorithms

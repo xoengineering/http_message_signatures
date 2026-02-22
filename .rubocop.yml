@@ -9,8 +9,6 @@ plugins:
 AllCops:
   NewCops: enable
   SuggestExtensions: false
-  Exclude:
-    - 'README.md'
 
 Layout/HashAlignment:
   EnforcedHashRocketStyle: table
