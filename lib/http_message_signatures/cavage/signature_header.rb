@@ -16,12 +16,12 @@ module HTTPMessageSignatures
     #   sig = SignatureHeader.new(key_id: "...", algorithm: "rsa-sha256", headers: [...], signature: "...")
     #   sig.to_s # => 'keyId="...",algorithm="...",headers="...",signature="..."'
     class SignatureHeader
-      attr_reader :key_id, :algorithm, :headers, :signature
+      attr_reader :algorithm, :headers, :key_id, :signature
 
-      def initialize key_id:, algorithm:, headers:, signature:
-        @key_id    = key_id
+      def initialize algorithm:, headers:, key_id:, signature:
         @algorithm = algorithm
         @headers   = headers
+        @key_id    = key_id
         @signature = signature
       end
 

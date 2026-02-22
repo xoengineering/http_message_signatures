@@ -25,13 +25,13 @@ module HTTPMessageSignatures
   class HTTPSigner
     # @param key_id [String] Key identifier
     # @param private_key [OpenSSL::PKey] Private key for signing
-    # @param mode [:cavage, :rfc9421] Signing mode (default: :cavage)
     # @param algorithm [String] Algorithm for RFC 9421 (default: 'rsa-v1_5-sha256')
     # @param covered_components [Array<String>] Components for RFC 9421
     # @param http [HTTP::Client, nil] Custom HTTP client (default: HTTP gem)
+    # @param mode [:cavage, :rfc9421] Signing mode (default: :cavage)
     def initialize key_id:, private_key:,
-                   mode: :cavage, algorithm: 'rsa-v1_5-sha256',
-                   covered_components: nil, http: nil
+                   algorithm: 'rsa-v1_5-sha256', covered_components: nil,
+                   http: nil, mode: :cavage
       @key_id      = key_id
       @private_key = private_key
       @mode        = mode
@@ -72,7 +72,7 @@ module HTTPMessageSignatures
       headers = ensure_host headers, uri
 
       signer = Cavage::Signer.new key_id: @key_id, private_key: @private_key
-      signer.sign method: verb.to_s.upcase, path: uri.request_uri, headers: headers, body: body
+      signer.sign headers: headers, method: verb.to_s.upcase, path: uri.request_uri, body: body
     end
 
     def sign_rfc9421 verb, url, headers, body

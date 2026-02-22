@@ -23,13 +23,13 @@ module HTTPMessageSignatures
 
       # Sign a request and return the headers with Signature added.
       #
+      # @param headers [Hash] request headers
       # @param method [String] HTTP method
       # @param path [String] request path
-      # @param headers [Hash] request headers
       # @param body [String, nil] request body
       # @param signed_headers [Array<String>, nil] headers to sign (defaults based on method)
       # @return [Hash] headers with Signature (and possibly Digest, Date) added
-      def sign method:, path:, headers:, body: nil, signed_headers: nil
+      def sign headers:, method:, path:, body: nil, signed_headers: nil
         result = headers.dup
         result['Date'] ||= Time.now.httpdate
 

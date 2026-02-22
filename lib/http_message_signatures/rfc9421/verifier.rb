@@ -21,16 +21,16 @@ module HTTPMessageSignatures
       # @yield [key_id, algorithm] Block to resolve the public key or shared secret
       # @return [Result]
       # @raise [ParseError] If headers are missing or malformed
-      def verify method:, url:, headers:, label: nil, &key_resolver
-        verify_message method: method, url: url, headers: headers, label: label, &key_resolver
+      def verify headers:, method:, url:, label: nil, &key_resolver
+        verify_message headers: headers, method: method, url: url, label: label, &key_resolver
       end
 
       # Verify a signed HTTP response.
       #
       # @yield [key_id, algorithm] Block to resolve the public key
       # @return [Result]
-      def verify_response status:, headers:, label: nil, &key_resolver
-        verify_message status: status, headers: headers, label: label, &key_resolver
+      def verify_response headers:, status:, label: nil, &key_resolver
+        verify_message headers: headers, status: status, label: label, &key_resolver
       end
 
       # List all signature labels present in the headers.
@@ -49,15 +49,15 @@ module HTTPMessageSignatures
       #
       # @yield [key_id, algorithm] Block to resolve keys
       # @return [Array<Result>]
-      def verify_all method:, url:, headers:, &key_resolver
+      def verify_all headers:, method:, url:, &key_resolver
         labels(headers).map do |label|
-          verify method: method, url: url, headers: headers, label: label, &key_resolver
+          verify headers: headers, method: method, url: url, label: label, &key_resolver
         end
       end
 
       private
 
-      def verify_message method: nil, url: nil, headers: {}, status: nil, label: nil
+      def verify_message headers: {}, label: nil, method: nil, status: nil, url: nil
         params, signature_bytes, label = parse_signature_headers headers, label
 
         key = yield params.keyid, params.alg
@@ -65,10 +65,10 @@ module HTTPMessageSignatures
 
         base = SignatureBase.create(
           signature_params: params,
-          method:           method,
-          url:              url,
           headers:          headers,
-          status:           status
+          method:           method,
+          status:           status,
+          url:              url
         )
 
         verified = alg.verify key, signature_bytes, base

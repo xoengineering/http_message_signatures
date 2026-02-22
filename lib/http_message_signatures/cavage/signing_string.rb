@@ -18,13 +18,13 @@ module HTTPMessageSignatures
       class << self
         # Build the signing string from the given request components.
         #
+        # @param headers [Hash] the request headers
         # @param method [String] HTTP method
         # @param path [String] request path (e.g. "/inbox")
         # @param signed_headers [Array<String>] list of headers to include
-        # @param headers [Hash] the request headers
         # @return [String] the signing string
         # @raise [SigningError] if a required header is missing
-        def build method:, path:, signed_headers:, headers:
+        def build headers:, method:, path:, signed_headers:
           normalized = normalize_headers headers
 
           signed_headers.map do |name|

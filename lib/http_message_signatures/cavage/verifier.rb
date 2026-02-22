@@ -28,15 +28,15 @@ module HTTPMessageSignatures
 
       # Verify a request signature. Returns true/false.
       #
+      # @param headers [Hash] request headers (must include Signature)
       # @param method [String] HTTP method
       # @param path [String] request path
-      # @param headers [Hash] request headers (must include Signature)
       # @param body [String, nil] request body
       # @yield [key_id] block that resolves a key_id to an OpenSSL public key
       # @return [Boolean]
       # @raise [VerificationError] if the Signature header is missing
       # @raise [KeyError] if the key resolver returns nil
-      def verify method:, path:, headers:, body: nil
+      def verify headers:, method:, path:, body: nil
         sig = parse_signature headers
         return false unless digest_valid? headers, body
         return false unless date_fresh? headers

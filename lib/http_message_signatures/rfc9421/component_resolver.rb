@@ -7,11 +7,11 @@ module HTTPMessageSignatures
     # Given a component identifier and a message context (method, URL, headers,
     # status), returns the canonicalized component value.
     class ComponentResolver
-      # @param method [String, nil] HTTP method (e.g. "POST")
-      # @param url [String, URI] Full request URL (e.g. "https://example.com/path?q=1")
       # @param headers [Hash{String => String}] HTTP headers (lowercase keys)
+      # @param method [String, nil] HTTP method (e.g. "POST")
       # @param status [Integer, nil] HTTP response status code
-      def initialize method: nil, url: nil, headers: {}, status: nil
+      # @param url [String, URI] Full request URL (e.g. "https://example.com/path?q=1")
+      def initialize headers: {}, method: nil, status: nil, url: nil
         @method  = method
         @uri     = url ? URI.parse(url.to_s) : nil
         @headers = normalize_headers headers

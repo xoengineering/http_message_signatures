@@ -45,21 +45,21 @@ module HTTPMessageSignatures
       #
       # @return [Hash{String => String}] Headers with Signature-Input and Signature added
       def sign method:, url:, headers: {}
-        sign_message method: method, url: url, headers: headers
+        sign_message headers: headers, method: method, url: url
       end
 
       # Sign an HTTP response.
       #
       # @return [Hash{String => String}] Headers with Signature-Input and Signature added
       def sign_response status:, headers: {}
-        sign_message status: status, headers: headers
+        sign_message headers: headers, status: status
       end
 
       private
 
-      def sign_message method: nil, url: nil, headers: {}, status: nil
+      def sign_message headers: {}, method: nil, status: nil, url: nil
         params = build_params
-        base = build_base params, method: method, url: url, headers: headers, status: status
+        base = build_base params, headers: headers, method: method, status: status, url: url
 
         signature_bytes = @algorithm.sign @key, base
         attach_headers headers, params, signature_bytes
@@ -75,13 +75,13 @@ module HTTPMessageSignatures
         SignatureParams.new components: @components, **metadata
       end
 
-      def build_base params, method: nil, url: nil, headers: {}, status: nil
+      def build_base params, headers: {}, method: nil, status: nil, url: nil
         SignatureBase.create(
           signature_params: params,
-          method:           method,
-          url:              url,
           headers:          headers,
-          status:           status
+          method:           method,
+          status:           status,
+          url:              url
         )
       end
 

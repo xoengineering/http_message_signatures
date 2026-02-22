@@ -17,14 +17,14 @@ module HTTPMessageSignatures
       # Build the signature base string.
       #
       # @param signature_params [SignatureParams] The signature parameters
-      # @param method [String, nil] HTTP method
-      # @param url [String, URI, nil] Full request URL
       # @param headers [Hash{String => String}] HTTP headers
+      # @param method [String, nil] HTTP method
       # @param status [Integer, nil] HTTP response status code
+      # @param url [String, URI, nil] Full request URL
       # @return [String] The signature base string
       # @raise [ParseError] If any component cannot be resolved
-      def self.create signature_params:, method: nil, url: nil, headers: {}, status: nil
-        resolver = ComponentResolver.new method: method, url: url, headers: headers, status: status
+      def self.create signature_params:, headers: {}, method: nil, status: nil, url: nil
+        resolver = ComponentResolver.new headers: headers, method: method, status: status, url: url
 
         seen = {}
         lines = []

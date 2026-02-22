@@ -24,11 +24,11 @@ module HTTPMessageSignatures
     DEFAULT_FAILURE_RESPONSE = [401, { 'content-type' => 'text/plain' }, ['Unauthorized']].freeze
 
     # @param app [#call] The next Rack app
-    # @param paths [Array<String>, nil] Only verify requests matching these path prefixes (nil = all)
     # @param clock_skew [Integer, nil] Clock skew for Cavage Date validation (default: 12h)
     # @param on_failure [Proc, nil] Custom failure handler, receives (env, error) and returns Rack response
+    # @param paths [Array<String>, nil] Only verify requests matching these path prefixes (nil = all)
     # @yield [key_id] Block to resolve a key_id to an OpenSSL public key
-    def initialize app, paths: nil, clock_skew: Cavage::Verifier::DEFAULT_CLOCK_SKEW, on_failure: nil, &key_resolver
+    def initialize app, clock_skew: Cavage::Verifier::DEFAULT_CLOCK_SKEW, on_failure: nil, paths: nil, &key_resolver
       @app          = app
       @paths        = paths
       @key_resolver = key_resolver
@@ -95,7 +95,7 @@ module HTTPMessageSignatures
       method = env['REQUEST_METHOD']
       path   = build_path env
 
-      verified = @cavage.verify(method: method, path: path, headers: headers, body: body, &@key_resolver)
+      verified = @cavage.verify(headers: headers, method: method, path: path, body: body, &@key_resolver)
 
       return failure_response(env, VerificationError.new('Invalid signature')) unless verified
 
@@ -107,7 +107,7 @@ module HTTPMessageSignatures
       method = env['REQUEST_METHOD']
       url    = build_url env
 
-      result = @rfc9421.verify(method: method, url: url, headers: headers) do |key_id, _alg|
+      result = @rfc9421.verify(headers: headers, method: method, url: url) do |key_id, _alg|
         @key_resolver.call key_id
       end
 
