@@ -90,12 +90,12 @@ module HttpMessageSignatures
         new_sig = "#{@label}=:#{encoded}:"
 
         result = headers.dup
-        result['Signature-Input'] = append_dict_member result['Signature-Input'], new_input
-        result['Signature'] = append_dict_member result['Signature'], new_sig
+        result['Signature-Input'] = append_dictionary_member result['Signature-Input'], new_input
+        result['Signature'] = append_dictionary_member result['Signature'], new_sig
         result
       end
 
-      def append_dict_member existing, new_member
+      def append_dictionary_member existing, new_member
         existing ? "#{existing}, #{new_member}" : new_member
       end
     end
