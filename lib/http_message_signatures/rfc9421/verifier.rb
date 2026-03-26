@@ -14,7 +14,7 @@ module HTTPMessageSignatures
     #   ) { |key_id, algorithm| fetch_key(key_id) }
     class Verifier
       # Verification result with structured data.
-      Result = Struct.new :verified, :label, :key_id, :algorithm, :components, keyword_init: true
+      Result = Struct.new :verified, :label, :key_id, :algorithm, :components
 
       # Verify a signed HTTP request.
       #
