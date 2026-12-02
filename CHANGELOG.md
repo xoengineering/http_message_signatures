@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+- Add CI workflow
+
+## [0.2.0] - 2026-02-21
+
+- Change license from AGPL-3.0 to MIT
+
 ## [0.1.0] - 2026-02-21
 
 - Draft-Cavage signing and verification (RSA-SHA256)
